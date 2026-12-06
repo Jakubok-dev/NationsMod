@@ -11,10 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-class TerritoryShapeRegistry extends PersistentState {
+public class TerritoryShapeRegistry extends PersistentState {
     private final Map<UUID, TerritoryShape> shapes = new HashMap<>();
 
-    private TerritoryShapeRegistry() {}
+    TerritoryShapeRegistry() {}
     private TerritoryShapeRegistry(NbtCompound nbt) {
         for (int i = 0; i < nbt.getInt("size"); i++) {
             UUID key = nbt.getUuid("key" + i);

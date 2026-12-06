@@ -9,11 +9,19 @@ import java.util.UUID;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import me.jakubok.nationsmod.NationsClient;
+import me.jakubok.nationsmod.administration.abstractEntities.TerritoryClaimer;
+import me.jakubok.nationsmod.administration.abstractEntities.TerritoryClaimerLawDescription;
+import me.jakubok.nationsmod.administration.district.District;
+import me.jakubok.nationsmod.administration.nation.Nation;
+import me.jakubok.nationsmod.administration.province.Province;
 import me.jakubok.nationsmod.administration.town.Town;
+import me.jakubok.nationsmod.administration.town.TownLawDescription;
 import me.jakubok.nationsmod.collection.Colour;
+import me.jakubok.nationsmod.collection.TerritoryShape;
 import me.jakubok.nationsmod.gui.townScreen.TownScreen;
 import me.jakubok.nationsmod.networking.ClientNetworking;
 import me.jakubok.nationsmod.networking.Packets;
+import me.jakubok.nationsmod.registries.LegalOrganisationRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.PlayChannelHandler;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -62,6 +70,10 @@ public class MapScreen extends Screen {
             centreX = 0d;
             centreZ = 0d;
         }
+        NationsClient.map.client_shapes.clear();
+        NationsClient.map.triangulations.clear();
+        NationsClient.map.client_orgs = new LegalOrganisationRegistry();
+        ClientPlayNetworking.send(Packets.PREPARE_THE_MAP, PacketByteBufs.create());
     }
     
     @Override
@@ -90,6 +102,44 @@ public class MapScreen extends Screen {
         }
         tesselator.draw();
         RenderSystem.disableBlend();
+
+        buffer.begin(DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+        RenderSystem.enableBlend();
+
+        for (TerritoryShape entry : NationsClient.map.client_shapes.values()) {
+            TerritoryClaimer<?> claimant = (TerritoryClaimer<?>) NationsClient.map.client_orgs.get(entry.claimantsID);
+            if (claimant == null)
+                continue;
+
+            Colour colour = null;
+            if (claimant instanceof District district) {
+                Town town = (Town) NationsClient.map.client_orgs.get(district.getTownsID());
+                if (town == null)
+                    continue;
+                colour = town.getTheMapColour();
+            }
+            if (claimant instanceof Province province) {
+                Nation nation = (Nation) NationsClient.map.client_orgs.get(province.getNationsUUID());
+                if (nation == null)
+                    continue;
+                colour = nation.getTheMapColour();
+            }
+
+            for (var triangle : NationsClient.map.triangulations.get(entry.getId())) {
+                System.out.println(this.getMouseX(triangle.get(0).key) + " " + this.getMouseY(triangle.get(0).value));
+                System.out.println(this.getMouseX(triangle.get(1).key) + " " + this.getMouseY(triangle.get(1).value));
+                System.out.println(this.getMouseX(triangle.get(2).key) + " " + this.getMouseY(triangle.get(2).value));
+                System.out.println("===============");
+                buffer.vertex(this.getMouseX(triangle.get(0).key), this.getMouseY(triangle.get(0).value), 0).color(colour.getR(), colour.getG(), colour.getB(), 80).next();
+                buffer.vertex(this.getMouseX(triangle.get(1).key), this.getMouseY(triangle.get(1).value), 0).color(colour.getR(), colour.getG(), colour.getB(), 80).next();
+                buffer.vertex(this.getMouseX(triangle.get(2).key), this.getMouseY(triangle.get(2).value), 0).color(colour.getR(), colour.getG(), colour.getB(), 80).next();
+            }
+
+        }
+
+        tesselator.draw();
+        RenderSystem.enableBlend();
+
         drawTextWithShadow(matrices, textRenderer, Text.of("X: " + this.getBlockX(mouseX) + " Z: " + this.getBlockZ(mouseY)), 0, this.height - 10, 0xFFFFFF);
         this.mouseHovered(matrices, mouseX, mouseY);
         this.drawing.active = NationsClient.selectedSlot != -1;
@@ -118,10 +168,6 @@ public class MapScreen extends Screen {
         }
         int blockx = this.getBlockX(mouseX);
         int blockz = this.getBlockZ(mouseY);
-        List<Text> temp = NationsClient.map.claimersAtInLines(new BlockPos(blockx, 64, blockz));
-        if (temp == null)
-            return;
-        this.renderTooltip(matrices, temp, mouseX, mouseY);
     }
 
     @Override
@@ -227,86 +273,33 @@ public class MapScreen extends Screen {
             centreX -= deltaX / scale;
             centreZ -= deltaY / scale;
         }
-//      else {
-//            int x = this.getBlockX(mouseX);
-//            int z = this.getBlockZ(mouseY);
-//
-//            if (this.mode == MODE.NONE)
-//                this.mode = NationsClient.borderSlot.contains(x, z) ? MODE.UNHIGHLIGHTING : MODE.HIGHLIGHTING;
-//
-//            if (this.mode == MODE.UNHIGHLIGHTING) {
-//                NationsClient.map.clearTheBorderRegistratorLayer(new BlockPos(x, 64, z));
-//                NationsClient.borderSlot.delete(x, z);
-//                NationsClient.drawer.unhighlightABlock(new BlockPos(x, 64, z), new Colour(255, 255, 255));
-//                PacketByteBuf buf = PacketByteBufs.create();
-//                buf.writeBlockPos(new BlockPos(x, 64, z));
-//                ClientPlayNetworking.send(Packets.UNHIGHLIGHT_A_BLOCK_SERVER, buf);
-//            } else {
-//                this.highlightABlock(x, z);
-//                if (autocorrection)
-//                    this.doAutocorrection(x, z);
-//            }
-//        }
         return true;
     }
 
-//    private void doAutocorrection(int x, int z) {
-//        BlockPos posB = new BlockPos(x + 1, 64, z - 1);
-//        BlockPos posB1 = new BlockPos(x + 1, 64, z);
-//        BlockPos posB2 = new BlockPos(x, 64, z - 1);
-//        if (NationsClient.borderSlot.contains(posB) && !NationsClient.borderSlot.contains(posB1) && !NationsClient.borderSlot.contains(posB2))
-//            this.highlightABlock(x + 1, z);
-//        BlockPos posC = new BlockPos(x + 1, 64, z + 1);
-//        BlockPos posC1 = new BlockPos(x + 1, 64, z);
-//        BlockPos posC2 = new BlockPos(x, 64, z + 1);
-//        if (NationsClient.borderSlot.contains(posC) && !NationsClient.borderSlot.contains(posC1) && !NationsClient.borderSlot.contains(posC2))
-//            this.highlightABlock(x + 1, z);
-//        BlockPos posD = new BlockPos(x - 1, 64, z - 1);
-//        BlockPos posD1 = new BlockPos(x - 1, 64, z);
-//        BlockPos posD2 = new BlockPos(x, 64, z - 1);
-//        if (NationsClient.borderSlot.contains(posD) && !NationsClient.borderSlot.contains(posD1) && !NationsClient.borderSlot.contains(posD2))
-//            this.highlightABlock(x - 1, z);
-//        BlockPos posE = new BlockPos(x - 1, 64, z + 1);
-//        BlockPos posE1 = new BlockPos(x - 1, 64, z);
-//        BlockPos posE2 = new BlockPos(x, 64, z + 1);
-//        if (NationsClient.borderSlot.contains(posE) && !NationsClient.borderSlot.contains(posE1) && !NationsClient.borderSlot.contains(posE2))
-//            this.highlightABlock(x - 1, z);
+//    @Override
+//    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+//        if (mouseX >= 0 && mouseX <= 380 && mouseY >= 0 && mouseY <= 20 || this.drawingMode)
+//            return super.mouseClicked(mouseX, mouseY, button);
+//        int blockx = this.getBlockX(mouseX);
+//        int blockz = this.getBlockZ(mouseY);
+//
+//        if (townsID == null)
+//            return super.mouseClicked(mouseX, mouseY, button);
+//
+//        PacketByteBuf buffer = PacketByteBufs.create();
+//        NbtCompound nbt = new NbtCompound();
+//        nbt.putUuid("id", townsID);
+//        buffer.writeNbt(nbt);
+//
+//        PlayChannelHandler response = (MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) -> {
+//            Town town = new Town(buf.readNbt(), null);
+//
+//            client.execute(() -> client.setScreen(new TownScreen(town, this, null)));
+//        };
+//        ClientNetworking.makeARequest(Packets.PREPARE_TOWN_SCREEN, buffer, response);
+//
+//        return super.mouseClicked(mouseX, mouseY, button);
 //    }
-
-//    private void highlightABlock(int x, int z) {
-//        NationsClient.borderSlot.insert(new Border(x, z));
-//        NationsClient.map.renderTheBorderRegistratorLayer(new BlockPos(x, 64, z));
-//        NationsClient.drawer.highlightABlock(new BlockPos(x, 64, z), new Colour(255, 255, 255));
-//        PacketByteBuf buf = PacketByteBufs.create();
-//        buf.writeBlockPos(new BlockPos(x, 64, z));
-//        ClientPlayNetworking.send(Packets.HIGHLIGHT_A_BLOCK_SERVER, buf);
-//    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mouseX >= 0 && mouseX <= 380 && mouseY >= 0 && mouseY <= 20 || this.drawingMode)
-            return super.mouseClicked(mouseX, mouseY, button);
-        int blockx = this.getBlockX(mouseX);
-        int blockz = this.getBlockZ(mouseY);
-
-        UUID townsID = NationsClient.map.townsUUIDAt(new BlockPos(blockx, 64, blockz));
-        if (townsID == null)
-            return super.mouseClicked(mouseX, mouseY, button);
-
-        PacketByteBuf buffer = PacketByteBufs.create();
-        NbtCompound nbt = new NbtCompound();
-        nbt.putUuid("id", townsID);
-        buffer.writeNbt(nbt);
-
-        PlayChannelHandler response = (MinecraftClient client, ClientPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender) -> {
-            Town town = new Town(buf.readNbt(), null);
-
-            client.execute(() -> client.setScreen(new TownScreen(town, this, null)));
-        };
-        ClientNetworking.makeARequest(Packets.PREPARE_TOWN_SCREEN, buffer, response);
-
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
@@ -329,11 +322,16 @@ public class MapScreen extends Screen {
     }
 
     public int getBlockX(double mouseX) {
-        int blockx = (int)(Math.floor(mouseX / scale) + (int)(centreX - (this.width / scale / 2)));
-        return blockx;
+        return (int)(Math.floor(mouseX / scale) + (int)(centreX - (this.width / scale / 2)));
     }
     public int getBlockZ(double mouseY) {
-        int blockz = (int)(Math.floor(mouseY / scale) + (int)(centreZ - (this.height / scale / 2)));
-        return blockz;
+        return (int)(Math.floor(mouseY / scale) + (int)(centreZ - (this.height / scale / 2)));
+    }
+    public double getMouseX(int blockX) {
+        return scale * ((double)((int)(blockX - centreX)) + .5) + (double) width / 2;
+    }
+
+    public double getMouseY(int blockZ) {
+        return scale * ((double)((int)(blockZ - centreZ)) + .5) + (double) height / 2;
     }
 }

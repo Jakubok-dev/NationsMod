@@ -186,18 +186,11 @@ public class HumanEntity extends PathAwareEntity implements Angerable {
                 List<? extends HumanEntity> witnesses = world.getEntitiesByType(TypeFilter.instanceOf(HumanEntity.class), (HumanEntity human) -> {
                     if (this.getDistance(this.getBlockPos(), human.getBlockPos()) > 64)
                         return false;
-                    switch (this.getTheAggressiveness()) {
-                        case 0:
-                        case 1:
-                            return true;
-                        case 2:
-                        case 3:
-                        case 4:
-                        case 5:
-                            return false;
-                        default:
-                            return true;
-                    }
+                    return switch (this.getTheAggressiveness()) {
+                        case 0, 1 -> true;
+                        case 2, 3, 4, 5 -> false;
+                        default -> this.getTheAggressiveness() < 0;
+                    };
                 });
 
                 witnesses.forEach(el -> {
@@ -320,20 +313,21 @@ public class HumanEntity extends PathAwareEntity implements Angerable {
         if (result)
             return true;
 
-        switch(this.getTheAggressiveness()) {
-            case 0:
-            case 1:
+        switch (this.getTheAggressiveness()) {
+            case 0, 1 -> {
                 return false;
-            case 2:
-            case 3:
-            case 4:
+            }
+            case 2, 3, 4 -> {
                 if (entity instanceof PlayerEntity || entity instanceof HumanEntity)
                     return true;
                 return false;
-            case 5:
+            }
+            case 5 -> {
                 return true;
-            default:
-                return false;
+            }
+            default -> {
+                return this.getTheAggressiveness() > 5;
+            }
         }
         
     }

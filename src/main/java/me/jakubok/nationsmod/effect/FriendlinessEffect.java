@@ -22,7 +22,7 @@ public class FriendlinessEffect extends StatusEffect {
         super.onApplied(entity, attributes, amplifier);
         if (entity instanceof HumanEntity) {
             int aggressiveness = ((HumanEntity)entity).getTheAggressiveness();
-            aggressiveness -= amplifier + 1;
+            aggressiveness -= amplifier;
             ((HumanEntity)entity).setTheAggressiveness(aggressiveness);
         }
     }
@@ -32,7 +32,7 @@ public class FriendlinessEffect extends StatusEffect {
         super.onRemoved(entity, attributes, amplifier);
         if (entity instanceof HumanEntity) {
             int aggressiveness = ((HumanEntity)entity).getTheAggressiveness();
-            aggressiveness += amplifier + 1;
+            aggressiveness += amplifier;
             ((HumanEntity)entity).setTheAggressiveness(aggressiveness);
         }
     }

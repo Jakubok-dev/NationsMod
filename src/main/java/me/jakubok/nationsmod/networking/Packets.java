@@ -23,12 +23,6 @@ public class Packets {
 
     public static final Identifier RECEIVE = new Identifier(NationsMod.MOD_ID, "receive");
 
-    public static final Identifier RENDER_CLAIMANTS_COLOUR = new Identifier(NationsMod.MOD_ID, "render_claimants_colour");
-    public static final Identifier PULL_MAP_BLOCK_INFO = new Identifier(NationsMod.MOD_ID, "pull_map_block_info");
-
-    public static final Identifier GET_A_NATION = new Identifier(NationsMod.MOD_ID, "get_a_nation");
-    public static final Identifier GET_A_PROVINCE = new Identifier(NationsMod.MOD_ID, "get_a_province");
-
     public static final Identifier OPEN_POLYGONS_STORAGE_SCREEN = new Identifier(NationsMod.MOD_ID, "open_polygons_storage_screen");
     public static final Identifier SELECT_A_POLYGON = new Identifier(NationsMod.MOD_ID, "select_a_polygon");
     public static final Identifier UNSELECT_A_POLYGON = new Identifier(NationsMod.MOD_ID, "unselect_a_polygon");
@@ -47,8 +41,11 @@ public class Packets {
     public static final Identifier SYNCHRONISE_AN_ACT = new Identifier(NationsMod.MOD_ID, "synchronise_an_act");
     public static final Identifier SEAL_AN_ACT = new Identifier(NationsMod.MOD_ID, "seal_an_act");
     public static final Identifier SUBMIT_AN_ACT = new Identifier(NationsMod.MOD_ID, "submit_an_act");
-    public static final Identifier OPEN_TOWN_SCREEN_WITH_A_PETITION = new Identifier(NationsMod.MOD_ID, "open_town_screen_with_a_petition");
     public static final Identifier OPEN_ACT_SCREEN = new Identifier(NationsMod.MOD_ID, "open_act_screen");
 
     public static final Identifier SIGN_A_PETITION = new Identifier(NationsMod.MOD_ID, "sign_a_petition");
+
+    public static final Identifier PREPARE_THE_MAP = new Identifier(NationsMod.MOD_ID, "prepare_the_map");
+    public static final Identifier CACHE_A_TERRITORY_SHAPE = new Identifier(NationsMod.MOD_ID, "cache_a_territory_shape");
+    public static final Identifier CACHE_A_LEGAL_ORGANISATION = new Identifier(NationsMod.MOD_ID, "cache_a_legal_organisation");
 }

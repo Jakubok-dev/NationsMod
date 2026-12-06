@@ -40,14 +40,13 @@ public class ClientNetworking {
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_TOWN_CREATION_SCREEN, new OpenTownCreationScreen());
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_NATION_CREATION_SCREEN, new OpenNationCreationScreen());
         ClientPlayNetworking.registerGlobalReceiver(Packets.RECEIVE, new Receive());
-        ClientPlayNetworking.registerGlobalReceiver(Packets.RENDER_CLAIMANTS_COLOUR, new RenderClaimantsColour());
-        ClientPlayNetworking.registerGlobalReceiver(Packets.PULL_MAP_BLOCK_INFO, new PullMapBlockInfo());
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_POLYGONS_STORAGE_SCREEN, new OpenPolygonsStorageScreen());
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_POLYGON_CREATION_SCREEN, new OpenPolygonCreationScreen());
         ClientPlayNetworking.registerGlobalReceiver(Packets.CACHE_A_POLYGON, new CacheAPolygon());
         ClientPlayNetworking.registerGlobalReceiver(Packets.UNCACHE_A_POLYGON, new UncacheAPolygon());
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_ACT_CREATION_SCREEN, new OpenActCreationScreen());
-        ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_TOWN_SCREEN_WITH_A_PETITION, new OpenTownScreenWithAPetition());
         ClientPlayNetworking.registerGlobalReceiver(Packets.OPEN_ACT_SCREEN, new OpenActScreen());
+        ClientPlayNetworking.registerGlobalReceiver(Packets.CACHE_A_TERRITORY_SHAPE, new CacheATerritoryShape());
+        ClientPlayNetworking.registerGlobalReceiver(Packets.CACHE_A_LEGAL_ORGANISATION, new CacheALegalOrganisation());
     }
 }

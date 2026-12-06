@@ -1,12 +1,16 @@
 package me.jakubok.nationsmod.geometry;
 
+import me.jakubok.nationsmod.collection.Node;
 import me.jakubok.nationsmod.collection.PolygonNode;
 import me.jakubok.nationsmod.collection.Serialisable;
 import net.minecraft.nbt.NbtCompound;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public class Polygon implements Serialisable {
     public PolygonNode<Point> root;
@@ -18,6 +22,18 @@ public class Polygon implements Serialisable {
     }
     public Polygon(NbtCompound nbt) {
         this.readFromNbt(nbt);
+    }
+    public Polygon(Polygon polygon) {
+        this.name = polygon.name + "cp";
+        PolygonNode<Point> i = polygon.root;
+        this.addToTheRight(new Point(i.value.key, i.value.value));
+        i = i.right;
+        while (i != null && i != polygon.root) {
+            this.addToTheRight(new Point(i.value.key, i.value.value));
+            i = i.right;
+        }
+        if (polygon.isThePolygonClosed())
+            this.closeTheShape();
     }
 
     public boolean add(Point added, Point pointInThePolygon) {
@@ -472,6 +488,14 @@ public class Polygon implements Serialisable {
         }
     }
 
+    public boolean isConvex(PolygonNode<Point> point) {
+        PolygonNode<Point> previousPoint = point.left;
+        PolygonNode<Point> nextPoint = point.right;
+        if (this.isClockwise())
+            return Point.isToTheLeft(previousPoint.value, point.value, nextPoint.value);
+        return Point.isToTheRight(previousPoint.value, point.value, nextPoint.value);
+    }
+
 
     /**
      * <a href="https://en.wikipedia.org/wiki/Shoelace_formula">Read more</a>
@@ -494,6 +518,52 @@ public class Polygon implements Serialisable {
 
     public boolean isClockwise() {
         return this.getArea() < 0d;
+    }
+
+    // Terribly inefficient, but anything more optimised was an absolute anguish for me to implement
+    public List<List<Point>> triangulate() {
+        List<List<Point>> triangles = new ArrayList<>();
+        if (!this.isThePolygonClosed())
+            return triangles;
+        Polygon copy = new Polygon(this);
+        PolygonNode<Point> i = copy.root;
+        while (copy.size() > 3) {
+            Vector v1 = new Vector(i.value, i.right.value);
+            Vector v2 = new Vector(i.right.value, i.right.right.value);
+            if (v1.crossProduct(v2) == 0) { // Collinear points
+                copy.delete(i.right.value);
+                continue;
+            }
+
+            if (!isConvex(i.right)) {
+                i = i.right;
+                continue;
+            }
+
+            MathEquation<?> eq = MathEquation.fromTwoPoints(i.value.key, i.value.value, i.right.right.value.key, i.right.right.value.value);
+            PolygonNode<Point> j = i.right.right;
+            boolean fail = false;
+            while (j != i) {
+                MathEquation<?> eq2 = MathEquation.fromTwoPoints(j.value.key, j.value.value, j.right.value.key, j.right.value.value);
+                if (eq.doesOverlap(eq2) || eq.getTheIntersectionX(eq2) != null) {
+                    fail = true;
+                    i = i.right;
+                    break;
+                }
+                j = j.right;
+            }
+            if (fail)
+                continue;
+
+            triangles.add(Stream.of(i.value, i.right.value, i.right.right.value).sorted((el1, el2) -> el1.key < el2.key ? -1 : el1.key > el2.key ? 1 : el1.value.compareTo(el2.value)).toList());
+            copy.delete(i.right.value);
+            i = i.right;
+        }
+
+        triangles.add(Stream.of(copy.root.value, copy.root.right.value, copy.root.right.right.value).sorted((el1, el2) -> el1.key < el2.key ? -1 : el1.key > el2.key ? 1 : el1.value.compareTo(el2.value)).toList());
+
+
+        return triangles;
     }
 
     @Override

@@ -11,8 +11,6 @@ public class ServerNetworking {
         ServerPlayNetworking.registerGlobalReceiver(Packets.CHECK_POSITION, new CheckPosition());
         ServerPlayNetworking.registerGlobalReceiver(Packets.PREPARE_TOWN_SCREEN, new PrepareTownScreen());
         ServerPlayNetworking.registerGlobalReceiver(Packets.CREATE_A_NATION, new CreateANation());
-        ServerPlayNetworking.registerGlobalReceiver(Packets.GET_A_NATION, new GetANation());
-        ServerPlayNetworking.registerGlobalReceiver(Packets.GET_A_PROVINCE, new GetAProvince());
         ServerPlayNetworking.registerGlobalReceiver(Packets.SELECT_A_POLYGON, new SelectAPolygon());
         ServerPlayNetworking.registerGlobalReceiver(Packets.UNSELECT_A_POLYGON, new UnselectAPolygon());
         ServerPlayNetworking.registerGlobalReceiver(Packets.REMOVE_A_POLYGON, new RemoveAPolygon());
@@ -25,5 +23,6 @@ public class ServerNetworking {
         ServerPlayNetworking.registerGlobalReceiver(Packets.SEAL_AN_ACT, new SealAnAct());
         ServerPlayNetworking.registerGlobalReceiver(Packets.SUBMIT_AN_ACT, new SubmitAnAct());
         ServerPlayNetworking.registerGlobalReceiver(Packets.SIGN_A_PETITION, new SignAPetition());
+        ServerPlayNetworking.registerGlobalReceiver(Packets.PREPARE_THE_MAP, new PrepareTheMap());
     }
 }

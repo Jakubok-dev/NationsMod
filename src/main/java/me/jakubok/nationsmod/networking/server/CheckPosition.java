@@ -75,7 +75,9 @@ public class CheckPosition implements PlayChannelHandler {
         
         Text generatedText = info.getToolBarText(player, server);
         if (generatedText == null)
-                return;
+            return;
+        if (generatedText.getString().equals(""))
+            return;
         player.sendMessage(generatedText, true);
     }
 }

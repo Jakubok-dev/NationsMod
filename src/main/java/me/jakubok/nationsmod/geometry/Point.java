@@ -34,4 +34,35 @@ public class Point extends Pair<Integer, Integer> implements Serialisable {
         Point p = (Point) obj;
         return p.key.equals(this.key) && p.value.equals(this.value);
     }
+
+    public static double getCrossProduct(Point p1, Point p2, Point p3) {
+        Vector a = new Vector(p1, p3);
+        Vector b = new Vector(p1, p2);
+        return a.crossProduct(b);
+    }
+
+    public static boolean areCollinear(Point p1, Point p2, Point p3) {
+        return Point.getCrossProduct(p1, p2, p3) == 0d;
+    }
+
+
+    /**
+     * @param p1 A point of the vector's tail
+     * @param p2 A checked point
+     * @param p3 A point of the vector's head
+     * @return Whether p2 is to the left of the vector v = [p3.x - p1.x; p3.z - p1.z]
+     */
+    public static boolean isToTheLeft(Point p1, Point p2, Point p3) {
+        return Point.getCrossProduct(p1, p2, p3) > 0d;
+    }
+
+    /**
+     * @param p1 A point of the vector's tail
+     * @param p2 A checked point
+     * @param p3 A point of the vector's head
+     * @return Whether p2 is to the right of the vector v = [p3.x - p1.x; p3.z - p1.z]
+     */
+    public static boolean isToTheRight(Point p1, Point p2, Point p3) {
+        return Point.getCrossProduct(p1, p2, p3) < 0d;
+    }
 }
